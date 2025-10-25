@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Typing Speed Test</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .text-box {
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .word {
+      padding: 3px;
+      margin: 2px;
+    }
+    .green {
+      background-color: lightgreen;
+    }
+    .gray {
+      background-color: lightgray;
+    }
+    .red {
+      background-color: lightcoral;
+    }
+    .result-box {
+      font-size: 24px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h2>Test Your Typing Speed</h2>
+
+  <div id="text-display" class="text-box"></div>
+
+  <div class="info">
+    <p>Time Remaining: <span id="time">60</span> s</p>
+  </div>
+
+  <input type="text" id="input" placeholder="Start typing here..." disabled />
+  <button id="start-btn">Start</button>
+
+  <div id="results"></div>
+
+  <script src="{{ url_for('static', filename='speed_type.js') }}"></script>
+</body>
+</html>
