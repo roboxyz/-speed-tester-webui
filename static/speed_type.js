@@ -3,11 +3,12 @@ const textDisplay = document.getElementById("text-display");
 const input = document.getElementById("input");
 const timeDisplay = document.getElementById("time");
 const results = document.getElementById("results");
+const msg = document.getElementById('teamSelection');
 
 let words = [];
 let currentWordIndex = 0;
 let timer;
-let timeLeft = 60;
+let timeLeft = 100;
 let fullText = "";
 let typedHistory = "";
 let startTime = null;
@@ -18,39 +19,79 @@ function startGame() {
   input.value = "";
   input.focus();
   results.innerHTML = "";
-  timeLeft = 60;
+  // timeLeft = 60;
   timeDisplay.textContent = timeLeft;
   currentWordIndex = 0;
   typedHistory = "";
   startTime = new Date().getTime();
+  msg.classList.remove('hidden');
+  
+  // fetch("/get_text")
+  //   .then((res) => res.json())
+  //   .then((text) => {
+  //     fullText = typeof text === "string" ? text : text.text || "";
+  //     words = fullText.split(" ");
+  //     displayWords();
 
-  fetch("/get_text")
-    .then((res) => res.json())
-    .then((text) => {
-      fullText = typeof text === "string" ? text : text.text || "";
-      words = fullText.split(" ");
-      displayWords();
+  //     clearInterval(timer);
+  //     timer = setInterval(() => {
+  //       timeLeft--;
+  //       timeDisplay.textContent = timeLeft;
+  //       if (timeLeft <= 0) endGame();
+  //     }, 1000);
+  //   })
+  //   .catch(() => {
+  //     // Fallback text if backend unavailable
+  //     fullText = "This is a sample typing test for accuracy calculation.";
+  //     words = fullText.split(" ");
+  //     displayWords();
+  //     clearInterval(timer);
+  //     timer = setInterval(() => {
+  //       timeLeft--;
+  //       timeDisplay.textContent = timeLeft;
+  //       if (timeLeft <= 0) endGame();
+  //     }, 1000);
+  //   });
+}
 
-      clearInterval(timer);
-      timer = setInterval(() => {
-        timeLeft--;
-        timeDisplay.textContent = timeLeft;
-        if (timeLeft <= 0) endGame();
-      }, 1000);
+function selectmode(arg) {
+    fetch('http://127.0.0.1:5000/select_mode', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ team_id: arg })
     })
-    .catch(() => {
-      // Fallback text if backend unavailable
-      fullText = "This is a sample typing test for accuracy calculation.";
-      words = fullText.split(" ");
-      displayWords();
-      clearInterval(timer);
-      timer = setInterval(() => {
-        timeLeft--;
-        timeDisplay.textContent = timeLeft;
-        if (timeLeft <= 0) endGame();
-      }, 1000);
+    .then(async response => {
+        const text = await response.text();
+        try {
+            const data = JSON.parse(text);
+            if (!response.ok) throw new Error(data.message || "Server error");
+            console.log('Flask says:', data);
+            // alert(data.message);
+            msg.classList.add('hidden');
+            console.log(data.value)
+             fullText = typeof data.value === "string" ? data.value : text.text || "";
+             words = fullText.split(" ");
+             displayWords();
+             clearInterval(timer);
+             timer = setInterval(() => {
+                timeLeft--;
+                timeDisplay.textContent = timeLeft;
+                if (timeLeft <= 0) endGame();
+              }, 1000);
+            
+        } catch {
+            console.error('Invalid JSON:', text);
+            alert('Unexpected response from server.');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Request failed. Check Flask console.');
     });
 }
+
 
 function displayWords() {
   textDisplay.innerHTML = words
